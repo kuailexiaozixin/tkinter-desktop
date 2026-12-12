@@ -1,7 +1,7 @@
 # IDLE（完整源码示例）
 
-本目录包含 **IDLE（Python 官方 IDE）的完整源码**（取自 CPython 3.13.14
-标准库中的 `idlelib` 包，**未做任何改动**），用于展示一个真实、复杂的
+本目录包含 **IDLE（Python 官方 IDE）的完整源码**（取自 CPython 主干
+`main` 的标准库 `idlelib` 包，由同步脚本 sparse 按需拉取、**未做任何改动**），用于展示一个真实、复杂的
 Tkinter 桌面软件是如何组织与生产化的。
 
 - `idlelib/` —— CPython 官方完整 idlelib 源码包（由同步脚本 sparse 按需从

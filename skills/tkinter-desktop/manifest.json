@@ -81,13 +81,13 @@
       "id": "idle",
       "type": "sparse",
       "repo": "python/cpython",
-      "ref": "v3.13.14",
+      "ref": "main",
       "subpath": "Lib/idlelib",
       "local_dir": "examples/idle/idlelib",
       "license": "PSF-2.0",
-      "pinned_sha": "fd17997c3866d61e0e7bd8201b1d8f35b40a40bd",
-      "reason": "CPython 标准库 idlelib；sparse 只拉 subpath，绝不整仓下载",
-      "snapshot_sha256": "30b197f05947455ff4615e75b34bf899929b698886cb91b1a568c5b9acea8239"
+      "pinned_sha": "037990a23ece95f931e3f01226acc1ebd24f371b",
+      "reason": "CPython 标准库 idlelib；sparse 只拉 subpath，追 main 最新，绝不整仓下载",
+      "snapshot_sha256": "6809690ea2c702147ecefce42d19782d9b9dc1c80cd5d414d2836e418b4f4e96"
     }
   ],
   "managed": [

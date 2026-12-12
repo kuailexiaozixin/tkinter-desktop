@@ -1,6 +1,10 @@
 # CHANGELOG
 
-## 未发布 (2026-12-12)
+## v2.1.0 (2026-12-12)
+
+### 变更
+- **版本统一至 v2.1.0**：`SKILL.md` version、`package.json`（根与技能内）、npm 包 `dsh-tkinter-desktop`、GitHub Release tag 统一升至 2.1.0（此前 SKILL 1.8.2 / package 2.0.0 / release v1.9.6 / npm 2.0.5 各自漂移）。`README.md` 安装示例里的具体 tag `v1.8.2` 改为占位 `v<版本>`，消除易变数字。
+- **IDLE 改追 CPython main 最新**：idle sparse 源 `ref` 由 `v3.13.14`（pin tag）改为 `main`（活跃分支、追最新），`pinned_sha` 更新为 main HEAD、`snapshot_sha256` 由 sparse 同步回填；`--force idle` 实测只拉 `Lib/idlelib`（158 文件 / 1.3M、抽样 3 文件与 main 逐字一致、缓存清零），`--check` 全绿。`examples/idle/README.md` 的「取自 3.13.14」改为「取自 CPython main」。
 
 ### 新增
 - **package.json 保留 repository 字段**：根级与技能内 `package.json` 均保留 `repository.url = git+https://github.com/kuailexiaozixin/tkinter-desktop.git`，供 npm Trusted Publishing 的 provenance 校验（缺失会让 `npm publish` 报 E422、包信息与 provenance 来源不匹配）。
