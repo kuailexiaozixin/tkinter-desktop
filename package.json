@@ -1,6 +1,6 @@
 {
   "name": "dsh-tkinter-desktop",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Tkinter/ttk native desktop application development skill as a distributable DeepSeek Harness (dsh) Cordis Bundle plugin. Registers the tkinter-desktop Agent Skill (self-contained: SKILL.md plus references/, pygubu/, ctypes/, pywin32/, tcl-tk/, templates/) as an embedded skill provider on ctx.skills.",
   "type": "module",
   "main": "index.js",
@@ -55,9 +55,5 @@
   "peerDependencies": {
     "@deepseek-ai/dsh-skill": "^0.2.2-rc.1",
     "@deepseek-ai/cordis": "^4.1.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/kuailexiaozixin/tkinter-desktop.git"
   }
 }

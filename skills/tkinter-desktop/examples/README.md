@@ -154,7 +154,7 @@ Rishikaa07 的 Inventory Management System 是一个**中等规模、多模块**
 
 ## 真实案例研究（Real-World Tkinter Apps，外部参考）
 
-> ⚠️ **与上面各目录的区别**：上面 `idle/` `thonny/` `pygubu-designer/` 等是**本技能已 vendored、可直接运行**的示例；下面这些是**社区里真实存在、但源码不在本技能目录内**的外部应用，仅作「架构与写法」参考，**不要逐行照抄**。
+> ⚠️ **与上面各目录的区别**：上面 `idle/` `thonny/` `pygubu-designer/` 等是**本技能已 vendored、可直接运行**的示例（IDLE 的 idlelib 完整源码就在 `examples/idle/`）；下面这些是**社区里真实存在、但源码不在本技能目录内**的外部应用，仅作「架构与写法」参考，**不要逐行照抄**。IDLE 因此不重复出现在下表。
 >
 > **用途**：本段把社区里真实存在的 Tkinter 桌面应用作为「案例」引入，供你设计/编码时**借鉴其架构与写法**，而不是照抄。每个案例都尽量附**实拉取过的源码片段**（研究日期 2026-07-30），并标注「已核实 / 链接失效」。
 >
@@ -173,9 +173,10 @@ Rishikaa07 的 Inventory Management System 是一个**中等规模、多模块**
 | 5 | Sales Data Analyzer | 销售 BI | Tkinter (ttk.Style clam) | pandas (读 Excel) | Matplotlib / Seaborn | ✅ 源码 |
 | 6 | HR Analytics Dashboard | HR BI | Tkinter | pandas (读 CSV) | Matplotlib / SciPy | ✅ 源码 |
 | 7 | Interactive Sales Dashboard | 销售 BI | **ttkbootstrap (darkly)** | pandas (读 Excel) | Matplotlib / Seaborn | ✅ 源码 |
-| 8 | IDLE | 标杆 IDE | Tkinter | — | — | 参考（官方） |
-| 9 | Leo Editor | 标杆大纲/IDE | 早期 Tkinter | — | — | 参考 |
-| 10 | Pyspread | 标杆表格 | 早期 Tkinter→PyQt | — | — | 参考（已迁离 Tk） |
+| 8 | Leo Editor | 标杆大纲/IDE | 早期 Tkinter | — | — | 参考 |
+| 9 | Pyspread | 标杆表格 | 早期 Tkinter→PyQt | — | — | 参考（已迁离 Tk） |
+
+> IDLE（标杆 IDE）已 vendored 于 `examples/idle/`，见本文开头「可运行示例」，不在此外部案例表重复列出。
 
 ### 一、ERP / 进销存 / 订单管理
 
@@ -401,21 +402,17 @@ Rishikaa07 的 Inventory Management System 是一个**中等规模、多模块**
 - **反模式警示**：① **数据源写死为开发者本地桌面的绝对路径**——打包/换机必崩；应改 `filedialog.askopenfilename` 让用户选文件（对照案例 5 的正确做法）。② 单文件、路径写死。
 - **源码**：https://github.com/rakesh-madadi/Datafactz-Project （✅ 已核实；原搜索名 interactive-sales-dashboard 指向此仓库）
 
-### 三、标杆型 Tkinter 应用（参考架构，不 vendoring 源码）
+### 三、其它标杆型 Tkinter 应用（外部参照，源码不在本技能内）
 
-> 这三类是「Tkinter 能做到多大」的参照系，重点看**架构思路**，不需要（也不建议）把它们的代码搬进技能。
+> 这一节列出**未 vendored** 的外部标杆，只看**架构思路**、源码不随技能分发。
+> 注意：**IDLE 不在此列**——它的完整 `idlelib` 源码已 vendored 在 `examples/idle/`（见本文开头的「可运行示例」与 `idle/README.md`），可直接运行与逐行研读。
 
-#### 8. IDLE（Python 官方 IDE）
-- **定位**：随 CPython 分发的官方 IDE，Guido 用 Tkinter 写。
-- **参考点**：一个**长期维护、规模可观**的真实 Tkinter 应用长什么样——大量使用 `tk.Text` 作编辑器内核、多窗口、配置系统、较新版本已用 ttk 做主题。证明 Tkinter 完全撑得起「编辑器级」复杂度。
-- **链接**：中文介绍 https://idle.org.cn/ ｜ 源码随 CPython（`Lib/idlelib`）
-
-#### 9. Leo Editor（大纲编辑器 / IDE）
+#### 8. Leo Editor（大纲编辑器 / IDE）
 - **定位**：早期以 Tkinter 为 GUI 的知名大纲编辑器/IDE，后 GUI 层演化，但社区仍视其为 Tkinter 系代表。
 - **参考点**：**树状大纲 + 多窗格 + 插件架构**在 Tkinter 上的实现范式；对做「带侧边树 + 多标签页」类工具的布局有启发。
 - **链接**：https://leo-editor.github.io/leo-editor/ ｜ https://github.com/leo-editor/leo-editor
 
-#### 10. Pyspread（Python 公式电子表格）
+#### 9. Pyspread（Python 公式电子表格）
 - **定位**：单元格直接写 Python 表达式的电子表格；早期 Tkinter 版本影响过很多「表格 + Python 表达式」思路。
 - **参考点（溯源）**：做「网格 + 单元格求值」类工具（如本技能若要做类 Excel 界面）时的思路来源；**注意它已迁离 Tkinter 到 PyQt**——说明超大规模网格场景下 Tkinter 性能受限，需权衡。
 - **链接**：https://pyspread.gitlab.io/ ｜ https://gitlab.com/pyspread/pyspread
@@ -431,5 +428,5 @@ Rishikaa07 的 Inventory Management System 是一个**中等规模、多模块**
 ### 来源索引
 - 一类：erp-python-simples（augustodbatista）、Grocery Mart（PyPI grocery-mart-application）、SIMPLY（subhojitghosh712）、Grocery Store V1.1（EymenOzt）
 - 二类：Sales Data Analyzer（Its-Vikas-xd）、HR Analytics（Ahmed-Mohsen-2005）、Interactive Sales Dashboard（rakesh-madadi/Datafactz-Project）
-- 三类：IDLE（idle.org.cn / CPython idlelib）、Leo（leo-editor.github.io）、Pyspread（pyspread.gitlab.io）
+- 三类：IDLE（已 vendored 于 `examples/idle/`，见开头可运行示例）、Leo（leo-editor.github.io）、Pyspread（pyspread.gitlab.io）
 - 关联本技能：`03-ui-design.md`（标准库方案 + 组件封装铁律）、`06-data-layer-sqlite.md`（数据层）、`08-packaging.md`（第三方库打包）

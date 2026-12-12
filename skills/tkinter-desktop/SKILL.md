@@ -26,6 +26,15 @@ metadata:
 > **pygubu 是界面设计的唯一默认方案**：AI 只写 `.ui` + 用 `pygubu.Builder` 校验/加载，不驱动 pygubu-designer 的 GUI（designer 仅人类可选工具；手搓 ttk 降级为备选）。完整 AI 自动化闭环见唯一 **`pygubu/`（子技能）**，脚本在 `scripts/ai-ui-design/`。
 > **第三方增强（tksheet / tkchart 等）按需引入完全合法**：打包补 hidden-import 见 `08-packaging.md`，选型取舍见 `03-ui-design.md`（§1 / §10）。
 
+## 0 · 首次使用：上游示例同步（按需）
+
+本技能 `examples/` 收录的第三方源码范本（thonny / pygubu-designer / tkinter-designer / bulk-image-processor / 两个 PyNotepad）通过台账追踪上游、可检测漂移并追新；IDLE（CPython 标准库）与 inventory-manager（本地做过可移植性修复）按 SHA256 基线校验。
+
+- **检测是否有更新/是否完整**（只读、不写盘）：`python scripts/sync_upstream.py --check`
+- **追新/补齐上游源码**（保留本地 `run.py` / `启动.bat`）：`python scripts/sync_upstream.py`（或 `--ensure`）；强制重拉某一路用 `--force <id>`。
+- 台账在 `manifest.json`（`sources` = 有干净上游可追新、`managed` = 本地魔改/标准库仅基线校验）；这是技能自带目录的维护机制，与本技能对外的开发工作流无关。
+- `examples/` 各目录已随包附带完整源码与一键脚本，普通使用**无需**先跑同步；仅在维护者想核对/追新上游时执行。
+
 一个技能，一次跑通，一种交付物——**原生桌面 EXE**。
 
 ---

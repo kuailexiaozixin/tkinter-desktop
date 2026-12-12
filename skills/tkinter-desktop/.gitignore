@@ -21,3 +21,8 @@ build/
 # Local venv
 .venv/
 venv/
+
+# 上游同步机制的锁/事务目录
+.sync_upstream/
+manifest.json.lock
+.pytest_cache/
