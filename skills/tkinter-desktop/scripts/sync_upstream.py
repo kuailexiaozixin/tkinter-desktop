@@ -37,7 +37,11 @@ HASH_CHUNK_BYTES = 1024 * 1024
 MAX_MEMBERS = 100000
 WINDOWS_MAX_PATH = 260
 CFG = json.loads(MANIFEST.read_text(encoding="utf-8-sig"))
-EXCL, KEEP, VENV = CFG["exclude"], CFG["keep"], CFG["venv"]
+EXCL, VENV = CFG["exclude"], CFG["venv"]
+# 本地生成物白名单（不再由 manifest.keep 配置）：这些文件由本技能生成/维护，
+# 不属于上游源码，同步时不参与 upstream blob 比对、全量替换时从 launchers 模板补回。
+LOCAL_GEN = {"run.py", "启动.bat", "卸载.bat", "README.md", "README.upstream.md"}
+LAUNCHERS_DIR = SKILL_ROOT / "scripts" / "launchers"
 PIP_MIRRORS = [  # 国内优先，失败降级
     "https://mirrors.aliyun.com/pypi/simple/",
     "https://pypi.tuna.tsinghua.edu.cn/simple/",
@@ -684,9 +688,18 @@ def _is_excluded(rel: str, deep: bool = True) -> bool:
 
 
 def _is_kept(rel: str) -> bool:
+    """本地生成物/运行产物：不参与上游比对。白名单内建，不再依赖 manifest.keep。
+
+    - LOCAL_GEN：run.py / 启动.bat / 卸载.bat / README.md / README.upstream.md（技能生成/维护）
+    - 运行产物：.venv / *.sqlite / *.db（本地数据，不属于上游源码）
+    """
     parts = Path(rel).parts
-    return any(fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(parts[-1], pat) or pat in parts
-               for pat in KEEP)
+    if any(part == ".venv" for part in parts):
+        return True
+    name = parts[-1] if parts else rel
+    if name in LOCAL_GEN:
+        return True
+    return name.endswith(".sqlite") or name.endswith(".db")
 
 
 def _git_blob_sha(data: bytes) -> str:
@@ -773,6 +786,20 @@ def apply_exclude(stage: Path, deep: bool = True):
             shutil.rmtree(p, ignore_errors=True)
         removed += 1
     return removed, freed
+
+
+def _force_rmtree(path: Path) -> None:
+    """强制删除目录树：Windows 下 git 的 .pack/.idx 文件带只读位，
+    直接 shutil.rmtree 会 WinError 5 静默残留，需先清只读位。"""
+    if not path.exists():
+        return
+    def _clear_readonly(func, target, _exc):
+        try:
+            os.chmod(target, stat.S_IWRITE | stat.S_IREAD)
+            func(target)
+        except OSError:
+            pass
+    shutil.rmtree(path, onerror=_clear_readonly)
 
 
 def _remove_path(path: Path) -> None:
@@ -933,7 +960,7 @@ def _recover_example(example: Path) -> bool:
 
 def replace_example(stage: Path, example: Path, commit=None, old_pin=None, new_pin=None,
                     old_snapshot=None, new_snapshot=None) -> bool:
-    """在完整临时目录中构建快照，保留 KEEP 文件；中断或失败可恢复。"""
+    """在完整临时目录中构建快照，保留本地生成物；中断或失败可恢复。"""
     example.parent.mkdir(parents=True, exist_ok=True)
     had_old = example.exists()
     old_content, nested = _project_content_dir(example) if had_old else (example, "")
@@ -1451,6 +1478,118 @@ def sync_example(src: dict, head: str, force: bool = False, persist=None) -> str
     return "updated"
 
 
+def sync_sparse(src: dict, head: str, force: bool = False, persist=None) -> str:
+    """sparse 源同步：只拉 repo 的 subpath 子树，绝不下载整个仓库。
+
+    用于 idlelib（来自 python/cpython 但只有 Lib/idlelib 一个子目录）。
+    实现：git clone --filter=blob:none --no-checkout --depth=1 --sparse --branch <ref>
+          + sparse-checkout set <subpath> + checkout，全程只物化 subpath。
+    """
+    vid = src.get("id", "?")
+    repo, ref = src.get("repo"), src.get("ref")
+    subpath = src.get("subpath")
+    if not repo or not ref or not subpath:
+        print(f"  [{vid}] sparse 源缺 repo/ref/subpath")
+        return "failed"
+    pinned = str(src.get("pinned_sha") or "")[:12]
+    old_snapshot = src.get("snapshot_sha256")
+    example = SKILL_ROOT / src["local_dir"]
+    missing = (not example.exists()) or (not any(example.rglob("*.py")))
+    if not (force or missing or head[:12] != pinned):
+        return "unchanged"
+    stage = None
+    try:
+        Path(TEMP).mkdir(parents=True, exist_ok=True)
+        stage = Path(tempfile.mkdtemp(prefix="fhd_sparse_", dir=TEMP))
+        clone_dir = stage / "repo"
+        url = f"https://github.com/{repo}.git"
+        env = os.environ.copy()
+        env["GIT_TERMINAL_PROMPT"] = "0"
+        # 只物化 subpath：blob:none + no-checkout + sparse + 单深度 + 指定 ref
+        cmd = ["git", "clone", "--filter=blob:none", "--no-checkout",
+               "--depth=1", "--sparse", "--branch", ref, url, str(clone_dir)]
+        result = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=TIMEOUT)
+        if result.returncode != 0:
+            print(f"  [{vid}] sparse clone 失败: {result.stderr.strip()[:160]}")
+            return "failed"
+        sc = subprocess.run(["git", "-C", str(clone_dir), "sparse-checkout", "set", subpath],
+                            capture_output=True, text=True, env=env, timeout=120)
+        if sc.returncode != 0:
+            print(f"  [{vid}] sparse-checkout 失败: {sc.stderr.strip()[:160]}")
+            return "failed"
+        co = subprocess.run(["git", "-C", str(clone_dir), "checkout"],
+                            capture_output=True, text=True, env=env, timeout=TIMEOUT)
+        if co.returncode != 0:
+            print(f"  [{vid}] sparse checkout 失败: {co.stderr.strip()[:160]}")
+            return "failed"
+        src_dir = clone_dir / subpath
+        if not src_dir.is_dir() or not any(src_dir.rglob("*.py")):
+            print(f"  [{vid}] sparse 结果无源码: {subpath}")
+            return "failed"
+        apply_exclude(src_dir, deep=True)
+        snapshot = _snapshot_fingerprint(src_dir)
+        src["pinned_sha"] = head
+        src["snapshot_sha256"] = snapshot
+        transaction = {"old_pin": pinned, "new_pin": head[:12],
+                       "old_snapshot": old_snapshot, "new_snapshot": snapshot}
+        if persist is not None:
+            replaced = replace_example(src_dir, example, commit=persist, **transaction)
+        else:
+            replaced = replace_example(src_dir, example, **transaction)
+        if not replaced:
+            src["pinned_sha"] = pinned
+            if old_snapshot is None:
+                src.pop("snapshot_sha256", None)
+            else:
+                src["snapshot_sha256"] = old_snapshot
+            return "failed"
+        print(f"  [{vid}] sparse 同步完成（仅 {subpath}，与整仓无关）")
+        return "updated"
+    except (OSError, subprocess.TimeoutExpired) as error:
+        src["pinned_sha"] = pinned
+        if old_snapshot is None:
+            src.pop("snapshot_sha256", None)
+        else:
+            src["snapshot_sha256"] = old_snapshot
+        print(f"  [{vid}] sparse 同步失败: {error}")
+        return "failed"
+    finally:
+        if stage is not None:
+            _force_rmtree(stage)
+
+
+def ensure_launchers(sources) -> int:
+    """启动脚本缺失则从 scripts/launchers/<id>/ 模板创建（幂等，不覆盖已存在）。
+
+    这是「假设本地启动脚本不存在则自动创建」的落点：上游源码同步不涉及启动脚本，
+    同步后统一补齐。新增 example 只需在 LAUNCHERS_DIR 放同名目录的 run.py/启动.bat。
+    """
+    made = 0
+    for src in sources:
+        ex = SKILL_ROOT / src["local_dir"]
+        # sparse 源（如 idle）的 local_dir 指向子树（examples/idle/idlelib），
+        # 启动脚本应落在其父目录（example 根 examples/idle），不能写进子树。
+        if src.get("type") == "sparse":
+            ex = ex.parent
+        if not ex.exists():
+            continue
+        tpl = LAUNCHERS_DIR / src["id"]
+        if not tpl.is_dir():
+            continue
+        for name in ("run.py", "启动.bat", "卸载.bat"):
+            t = tpl / name
+            if not t.is_file():
+                continue
+            target = ex / name
+            if target.exists():
+                continue
+            shutil.copy2(t, target)
+            made += 1
+    if made:
+        print(f"  [launchers] 补齐 {made} 个启动脚本（从 scripts/launchers 模板）")
+    return made
+
+
 def check_managed(stats) -> None:
     """校验 managed 目录的 SHA256 基线（本地魔改/无干净上游的目录，不联网追新）。"""
     managed = CFG.get("managed", []) if isinstance(CFG, dict) else []
@@ -1493,7 +1632,9 @@ USAGE = """用法: python scripts/sync_upstream.py [选项]
   --force <id>... 强制重拉指定 example（可多个 id）
   (无参数)        追新所有 git 源 + managed/web 校验（不建 venv、不生成启动器）
 
-  说明：tkinter 桌面示例各带 启动.bat/run.py；同步只替换上游源码、保留本地运行链。
+  说明：tkinter 桌面示例各带 启动.bat/run.py；同步只替换上游源码。
+        启动脚本从 scripts/launchers/<id>/ 模板补齐（缺失才创建，不覆盖已有）。
+        idle 为 sparse 源：只拉 python/cpython 的 Lib/idlelib，绝不整仓下载。
 """
 
 
@@ -1553,6 +1694,14 @@ def _inspect_source(src):
         pinned = (src.get("pinned_sha") or "")[:12]
         stale = head[:12] != pinned
         missing = is_incomplete(src)
+        if src.get("type") == "sparse":
+            # sparse 源只拉 subpath，不查整仓 tree：pin 一致 + 本地快照一致即最新
+            snap = src.get("snapshot_sha256")
+            if missing:
+                return vid, "failed", "需重建（缺失或不完整）"
+            if snap and _snapshot_fingerprint(example) != snap:
+                return vid, "failed", "需重建（快照指纹不符）"
+            return vid, "unchanged", "有更新" if stale else "已是最新"
         if not missing and not src.get("snapshot_sha256") and pinned and not stale:
             tree = index_tree(src["repo"], head, timeout=30, retries=2)
             if tree is None:
@@ -1600,7 +1749,10 @@ def _execute_sync(sources, check, force, stats) -> int:
             stats["failed"].append(vid)
             continue
         try:
-            status = sync_example(src, head, force=vid in force, persist=_write_manifest)
+            if src.get("type") == "sparse":
+                status = sync_sparse(src, head, force=vid in force, persist=_write_manifest)
+            else:
+                status = sync_example(src, head, force=vid in force, persist=_write_manifest)
         except OSError as error:
             print(f"  [{vid}] 同步失败 ({error})")
             status = "failed"
@@ -1616,6 +1768,8 @@ def _execute_sync(sources, check, force, stats) -> int:
     if web_changed is None:
         stats["failed"].append("web")
     check_managed(stats)
+    # 废除 keep：同步后按模板补齐缺失的启动脚本（run.py / 启动.bat / 卸载.bat）
+    ensure_launchers(sources)
     # tkinter 桌面应用：不建共享 venv、不生成 uvicorn 启动器（各 example 自带 启动.bat/run.py）
     print("\n完成：" + "; ".join(f"{k}: {'、'.join(v) if v else '无'}" for k, v in stats.items()))
     return 1 if stats["failed"] else 0

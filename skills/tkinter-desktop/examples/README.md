@@ -88,7 +88,7 @@ Tkinter Designer 通过 Figma REST API 把设计稿翻译成**绝对定位（Can
 
 ## `PyNotepad-tkinter/` — 全功能 tkinter 文本编辑器
 
-来自 [Familyye/PyNotepad](https://github.com/Familyye/PyNotepad)（commit `3681a82`，作者 qfcy，v1.3.5）的**功能齐全的 tkinter 编辑器**，单文件 `pynotepad.pyw`（39KB）。GPL-3.0 许可。
+来自 [Familyye/PyNotepad](https://github.com/Familyye/PyNotepad)（commit `3681a82`，作者 qfcy，v1.3.5）的**功能齐全的 tkinter 编辑器**，单文件 `pynotepad.pyw`。GPL-3.0 许可。
 
 **双击 `启动.bat` 即运行**（`run.py` 用 runpy 执行 `.pyw`），核心零第三方依赖，`windnd`（拖放）/ `chardet`（编码检测）为可选增强（缺失自动降级）。
 
@@ -104,7 +104,7 @@ Tkinter Designer 通过 Figma REST API 把设计稿翻译成**绝对定位（Can
 ## `thonny/` — Thonny：纯 tkinter 真实 IDE 完整源码范本
 
 Thonny 是塔尔图大学出品的 Python IDE，**纯标准库 tkinter 实现**、MIT 许可、千万级下载。
-本目录是它的**完整 vendored 源码**（`thonny/` 包 + `run.py`/`启动.bat`/`requirements.txt`，约 850 个文件），
+本目录是它的**完整 vendored 源码**（`thonny/` 包 + `run.py`/`启动.bat`/`requirements.txt`），
 专门用来研究"大型 tkinter 应用如何组织"，且**可直接运行**——`run.py` 把本目录插到 `sys.path` 最前，
 导入的是本目录内随附的 `thonny` 源码包，无需另装 `pip install thonny`。
 完整可借鉴内容见 [`thonny/README.md`](thonny/README.md)，要点速览：
@@ -154,7 +154,7 @@ Rishikaa07 的 Inventory Management System 是一个**中等规模、多模块**
 
 ## 真实案例研究（Real-World Tkinter Apps，外部参考）
 
-> ⚠️ **与上面各目录的区别**：上面 `idle/` `thonny/` `pygubu-designer/` 等是**本技能已 vendored、可直接运行**的示例（IDLE 的 idlelib 完整源码就在 `examples/idle/`）；下面这些是**社区里真实存在、但源码不在本技能目录内**的外部应用，仅作「架构与写法」参考，**不要逐行照抄**。IDLE 因此不重复出现在下表。
+> ⚠️ **与上面各目录的区别**：上面 `idle/` `thonny/` `pygubu-designer/` `inventory-manager/` 等都是**本技能已 vendored、可直接运行**的示例（IDLE 的 idlelib 完整源码就在 `examples/idle/`，可直接运行与逐行研读）。下面这些则是**社区里真实存在、但未收录进本技能目录**的外部应用，仅作「架构与写法」参考、**不要逐行照抄**。IDLE 已 vendored，因此不重复出现在下表。
 >
 > **用途**：本段把社区里真实存在的 Tkinter 桌面应用作为「案例」引入，供你设计/编码时**借鉴其架构与写法**，而不是照抄。每个案例都尽量附**实拉取过的源码片段**（研究日期 2026-07-30），并标注「已核实 / 链接失效」。
 >

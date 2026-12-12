@@ -4,8 +4,9 @@
 标准库中的 `idlelib` 包，**未做任何改动**），用于展示一个真实、复杂的
 Tkinter 桌面软件是如何组织与生产化的。
 
-- `idlelib/` —— CPython 官方完整 idlelib 源码包（146 个文件，含
-  `pyshell.py`、`editor.py`、`config-*.def`、`Icons/` 等）。
+- `idlelib/` —— CPython 官方完整 idlelib 源码包（由同步脚本 sparse 按需从
+  上游 `python/cpython` 的 `Lib/idlelib` 拉取，含 `pyshell.py`、`editor.py`、
+  `config-*.def`、`Icons/` 等；文件清单以同步台账为准）。
 - `run.py` / `启动.bat` —— 启动入口，**指向本目录内的本地源码**，而非系统
   Python 自带的 idlelib。
 
