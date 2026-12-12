@@ -191,7 +191,8 @@ PyInstaller 打包成 EXE（双击即用，--windowed 无黑框）
 > 它不是「附属资料」，而是**可直接运行、可抠走复用的最低成本学习入口**——比任何 references 文档都更贴近「能跑的代码」。
 > **铁律级要求**：在需求澄清、架构设计、界面设计、代码编写等**每一步**，**先到 `./examples/` 与 `examples/README.md` 翻一遍有没有能直接复用的技术，非必要不自造轮子。** 自造轮子前没翻过 examples，视为流程缺失。
 >
-> 本技能附带一组**可运行参考示例**——`idle/` `pygubu-designer/` `tkinter-designer/` `native-win32/` `thonny/` `bulk-image-processor/` `inventory-manager/`（每个都自带 `启动.bat` / `run.py`，双击即运行）。
+> 本技能附带一组**可运行参考示例**——`idle/` `pygubu-designer/` `tkinter-designer/` `thonny/` `bulk-image-processor/` `inventory-manager/`（每个都自带 `启动.bat` / `run.py`，双击即运行）。
+> 另有 `TinyRetroPad/` 作为**极限体积原生窗口参照**（官方 `trpad.asm` + `trpad.exe`，双击 EXE 运行、无需 Python/工具链），演示纯 Win32 汇编如何做到 2.5KB。
 > 每个示例都配有「可借鉴要点」（能直接抠走复用的零件 / 模式）。
 > **完整清单、每个示例的「技术路线 + 可借鉴要点」统一见 `examples/README.md`**；该文件**末尾还集成了「真实案例研究」段**——10 个社区真实 Tkinter 应用（ERP / 进销存 / BI / 标杆型）的架构与反模式借鉴。即：**`examples/README.md` = 可运行示例 + 外部真实案例研究 的单一总入口**（本段不重复罗列细节，避免两处内容不一致）。
 
@@ -368,7 +369,7 @@ PyInstaller 打包成 EXE（双击即用，--windowed 无黑框）
 - **tkinter 应用需要 Win32 的场景（允许直接用 tkinter 原生用法）**：高 DPI 感知（必须在 Tk() 前）、任务栏图标替换、
   单实例锁定、系统托盘、原生文件对话框、窗口置顶、屏幕取色、GDI 绘制、注册表操作等 → 见 `ctypes/SKILL.md` §1 场景表与 §3 互操作模式，以及 `pywin32/SKILL.md`（**pywin32 全量离线文档 + 在 tkinter 中调用 pywin32 拼装原生 UI 的实战指南**；① **⭐ ctypes 是 Python 标准库自带的万能原生调用钥匙**，零额外依赖、零打包负担，可直接 P/Invoke 任意原生 DLL、覆盖面极广，是本技能 Win32 强制规则的核心载体，务必重视、优先掌握；② **⭐ pywin32 是 Windows 桌面开发最强大、最完整的原生能力宝库**，封装 54 个模块、数百对象与常量，几乎覆盖全部 Windows API，务必重视、优先掌握）。**这些场景允许直接使用 tkinter 原生用法实现；优先选轻量、原生的方案（ctypes / pywin32），尽量避免引入高度复杂的框架。**
 - **Win32 调用两条合法路径，ctypes 与 pywin32 都鼓励**：① 标准库 `ctypes` 直接 P/Invoke（低层 DLL 调用、DPI 感知、自定义窗口过程、GDI 等，**⭐ ctypes 是标准库自带、零打包负担的万能原生调用钥匙，覆盖面极广，务必重视、优先掌握**，遵循 `ctypes/SKILL.md` 强制规则）；② `pywin32`（`win32gui`/`win32api`/`win32con`/`win32ui`）用于更对象化的封装（任务栏图标、系统托盘、窗口枚举、消息框等，**⭐ 同样极其强大**）。两条路都合法、都鼓励；按任务选顺手的那条。**tkinter 原生、ctypes、pywin32、Python 标准库都属于推荐用法**；需要原生能力时优先用它们即可，无需为"原生"而引入高度复杂的第三方框架。无论哪条都要遵守 `ctypes/SKILL.md` 的句柄/签名纪律。
-- **原生窗口示例**：`examples/native-win32/calculator.py`（纯 Win32 API 计算器，可直接运行参考）
+- **原生窗口 · 极限体积参照**：`examples/TinyRetroPad/`（官方 `trpad.asm` 源码 + `trpad.exe` 成品，双击 EXE 即可运行、无需 Python 或任何工具链）。约 2.5KB 的纯 Win32 汇编文本编辑器，用于研读「菜单 / RICHEDIT 控件 / GDI 状态栏」如何用 x86 汇编以极小体积实现；不作为 tkinter 实现示例，不需安装 MASM / Windows SDK / Crinkler。
 
 ### 打包
 

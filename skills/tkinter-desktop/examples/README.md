@@ -9,7 +9,7 @@ tkinter 桌面应用示例，演示不同的技术路线与可复用的设计模
 | `idle/` | 纯标准库 `idlelib` 大型 tkinter 应用架构范本 | 无（标准库） | 双击 `启动.bat` 或 `python run.py`（运行本目录 vendored 完整源码）；亦可 `python -m idlelib` |
 | `pygubu-designer/` | pygubu-designer 完整生产级 RAD 设计器（完整源码 + `data/` 资源，**可直接运行**） | `pygubu` / `appdirs` / `blinker`（来自系统 pip，非 vendored） | 双击 `启动.bat` 或 `python run.py` 跑本目录 vendored 源码；详见 [`pygubu-designer/README.md`](pygubu-designer/README.md) |
 | `tkinter-designer/` | Figma → Tkinter 代码生成器（vendored 研读，开发期工具） | jinja2 / Pillow / requests（仅生成时需要） | `python -m tkdesigner.cli <URL> <TOKEN>`；详见 [`tkinter-designer/README.md`](tkinter-designer/README.md) |
-| `native-win32/` | 纯 Win32 API 计算器（ctypes 原生窗口，零 tkinter 依赖） | 无（标准库 ctypes） | `python calculator.py`；详见 [`native-win32/README.md`](native-win32/README.md) |
+| `TinyRetroPad/` | 纯 Win32 汇编的极限体积文本编辑器（约 2.5KB，极限体积参照，非 tkinter） | 无（双击 `trpad.exe`，无需 Python / 工具链） | `trpad.exe` 直接运行；`trpad.asm` 为官方源码供研读 |
 | `thonny/` | 纯 tkinter 写的真实 Python IDE（Thonny）**完整源码范本** | 无（标准库） | 双击 `启动.bat` 或 `python run.py`（运行本目录 vendored 完整源码，无需 `pip install thonny`）；亦可 `python -m thonny` |
 | `bulk-image-processor/` | 图片批量处理工具（缩放 / 格式转换 / 重命名 / 水印等） | Pillow（仅图像处理时需要） | 双击 `启动.bat` 或 `python run.py`（运行本目录 vendored 源码）；入口 `image_processor_app.ImageProcessorApp` |
 | `inventory-manager/` | 进销存管理后台（员工 / 供应商 / 品类 / 商品 / 销售 / 账单 + 离线问答机器人） | Pillow（图标/图片加载；sqlite3 为标准库） | 双击 `启动.bat` 或 `python run.py`（运行本目录 vendored 源码）；入口 `dashboard.IMS` |
@@ -69,21 +69,21 @@ Tkinter Designer 通过 Figma REST API 把设计稿翻译成**绝对定位（Can
 ---
 
 
-## `native-win32/` — 纯 Win32 API 计算器（ctypes 原生窗口示例）
+## `TinyRetroPad/` — 纯 Win32 汇编的极限体积文本编辑器（约 2.5KB）
 
-**不使用 tkinter** 的纯 Win32 原生窗口开发——作为对比参照和 ctypes 编程的学习起点。
-440 行纯 Win32 API 计算器：窗口注册 → WNDPROC 回调 → 控件创建 → GDI 状态栏绘制 → 消息循环。详见 [`native-win32/README.md`](native-win32/README.md)。
+来自官方 [PlummersSoftwareLLC/TinyRetroPad](https://github.com/PlummersSoftwareLLC/TinyRetroPad) 的**极限体积原生窗口参照**——与其余 tkinter 示例取向不同，它是纯 x86 汇编（MASM 语法）写成的 Notepad 式文本编辑器，演示「把菜单 / RICHEDIT50W 控件 / 打印对话框 / 状态栏压进约 2.5KB」的极致工程。
 
-要点速览：
-- **完整消息驱动骨架**：RegisterClassW → CreateWindowExW → ShowWindow → GetMessageW 循环
-- **WNDPROC 全局引用防 GC**：回调必须赋值给模块级变量
-- **WM_COMMAND 处理**：wparam 低 16 位 = 控件 ID，高 16 位 = 通知码
-- **WM_PAINT GDI 绘制**：BeginPaint/EndPaint + CreateSolidBrush/FillRect + TextOutW
-- **gdi32.dll 归属**：CreateSolidBrush/DeleteObject/TextOutW 在 gdi32 不在 user32
-- **GetMessageW 返回值判定**：返回 0 = WM_QUIT（正常退出），返回 -1 = 调用出错（须 raise）
+本目录只收录官方两文件，**双击 `trpad.exe` 即可运行，无需 Python、无需安装任何工具链**：
 
-> 本示例是 tkinter ↔ Win32 互操作的**底层能力参考**——通过 `root.winfo_id()` 获取 HWND 后，
-> 即可调用 Win32 API 实现高 DPI、任务栏图标、单实例锁定等能力。详见 `ctypes/SKILL.md` §3。
+- `trpad.exe`（2,794 字节）：官方编译成品，可直接运行验证；
+- `trpad.asm`（71KB）：官方源码，文件顶部的 growth log 记录每项功能增加的字节数，是「体积优先」设计取舍的第一手教材。
+
+要点速览（研读 `trpad.asm` 可借鉴）：
+- **RICHEDIT50W 控件**：直接复用 WinAPI 富文本控件，廉价获得 Courier 字体与大文件支持；
+- **完整 Notepad 菜单**：File / Edit / Format / View / Help，含打开 / 保存 / 查找替换 / 字体 / 自动换行；
+- **Ln/Col 状态栏 + 逐字节取舍**：每个功能以最小字节增量为目标，growth log 逐项留痕。
+
+> 说明：本技能的 Win32 原生能力走 **ctypes / pywin32**（标准库与成熟封装，零工具链、零打包负担）；TinyRetroPad 仅作**极限体积与底层机制的研读参照**，不需安装 MASM / Windows SDK / Crinkler。要做 tkinter ↔ Win32 互操作（高 DPI、任务栏图标、单实例锁定等），仍见 `ctypes/SKILL.md` §3。
 
 ---
 
