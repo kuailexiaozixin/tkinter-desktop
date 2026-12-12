@@ -3,6 +3,7 @@
 ## 未发布 (2026-12-12)
 
 ### 新增
+- **package.json 保留 repository 字段**：根级与技能内 `package.json` 均保留 `repository.url = git+https://github.com/kuailexiaozixin/tkinter-desktop.git`，供 npm Trusted Publishing 的 provenance 校验（缺失会让 `npm publish` 报 E422、包信息与 provenance 来源不匹配）。
 - **上游示例同步机制**：新建 `manifest.json` + `scripts/sync_upstream.py`（复用 fasthtml-skill 已验证执行器并为 tkinter 桌面场景改造：去 venv/uvicorn 启动器、加 `check_managed()`）+ `.gitignore`。6 个有干净上游的 example 登记 `sources`（thonny v5.0.0 `5eb7964`、pygubu-designer v0.41.4 `3a8177a`、tkinter-designer `0db2908`、bulk-image-processor `7b21276`、两个 PyNotepad 已锁 commit），用 `keep` 保护本地 `run.py`/`启动.bat`/README；IDLE（CPython 标准库无独立上游）与 inventory-manager（本地做过可移植性修复的混合体）登记 `managed` 做 SHA256 基线校验。基线 commit 用标志性源码文件 git blob SHA（normalize CRLF）反查精确锁定、`snapshot_sha256` 用脚本自身口径计算。`--check` 实测：6 源全「已是最新」+ 2 managed 基线一致、退出码 0；临时副本 `--force` 实测下载/blob 校验/替换/清产物全跑通。SKILL.md 补第 0 节同步首步。
 
 ### 变更
