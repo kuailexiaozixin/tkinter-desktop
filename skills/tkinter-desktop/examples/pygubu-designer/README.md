@@ -5,7 +5,7 @@
 **可直接阅读、修改、运行的生产级代码全集**：含全部 `.py` 源码与 `data/` 资源
 （`data/ui/*.ui` 设计器自身的窗口定义、`data/images/`、`data/locale/` 多语言、`data/code_templates/` 代码模板）。
 
-本例与 `examples/` 下其它案例（inventory-manager、thonny、TinyRetroPad …）同一取向：
+本例与 `examples/` 下其它案例（inventory-manager、thonny、PyNotepad-Win32 …）同一取向：
 **给 LLM 一份「真实软件在生产环境里长什么样」的参照**，而不是玩具 demo。
 
 > 许可：pygubu-designer 本体 **GPL-3.0**（见同目录 `LICENSE`）。可作学习参考与本地运行，

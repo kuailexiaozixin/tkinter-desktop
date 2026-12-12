@@ -3,6 +3,7 @@
 ## 未发布 (2026-12-12)
 
 ### 变更
+- **示例替换：`TinyRetroPad/` → 两个 PyNotepad**：移除 TinyRetroPad（汇编参照），引入两个真实文本编辑器 example——`examples/PyNotepad-Win32/`（来自 `59de44955ebd/PyNotepad` commit `f0f255e`，纯 Win32/ctypes 原生记事本克隆、零第三方、仅 Windows、无 LICENSE 仅研读）与 `examples/PyNotepad-tkinter/`（来自 `Familyye/PyNotepad` commit `3681a82`，全功能 tkinter 编辑器、GPL-3.0、核心零依赖 + windnd/chardet 可选增强）。两目录 vendored 官方源码（normalize 行尾后逐字节一致）+ 自制一键 `启动.bat`/`run.py`（runpy 执行上游入口），在独立验证环境实测：Familyye 无头 Editor 冒烟 PASS、两应用 run.py 常驻无报错。同步修正 `SKILL.md`、`examples/README.md`、`pygubu-designer/README.md` 引用，删除 TinyRetroPad 全部痕迹。
 - **示例替换：`native-win32/` → `TinyRetroPad/`**：移除纯 Win32 API 计算器示例 `examples/native-win32/`（3 文件），改用官方 [PlummersSoftwareLLC/TinyRetroPad](https://github.com/PlummersSoftwareLLC/TinyRetroPad) 作为极限体积原生窗口参照。`examples/TinyRetroPad/` 只收录官方两文件——`trpad.exe`（2,794 字节，双击即运行、无需 Python/工具链）与 `trpad.asm`（71KB 官方源码，含逐项字节增长的 growth log）；两文件 git blob sha 与官方一致（asm `3110396b…`、exe `a6d05626…`）。按用户要求不安装 MASM / Windows SDK / Crinkler 工具链。同步修正 `SKILL.md`（示例清单 + 原生示例指针）、`examples/README.md`（表格行 + 详述段）、`examples/pygubu-designer/README.md` 的相关引用。
 
 ## 1.8.2 (2026-08-30)
