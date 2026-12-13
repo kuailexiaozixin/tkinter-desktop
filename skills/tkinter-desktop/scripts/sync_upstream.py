@@ -82,7 +82,25 @@ def find_gh():
     return shutil.which("gh") or shutil.which("gh.exe")
 
 
+def find_git():
+    # Windows 下裸 "git" 经 CreateProcess 找不到（不走 PATH 搜索），必须传全路径；
+    # env -i 清 PATHEXT 时 which 也找不到 .EXE，故再按 PATH 逐项拼 git.exe 兜底
+    found = shutil.which("git") or shutil.which("git.exe")
+    if found:
+        return found
+    for c in (os.environ.get("GIT", ""),):
+        if c and Path(c).is_file():
+            return c
+    for entry in (os.environ.get("PATH") or "").split(os.pathsep):
+        if entry:
+            cand = Path(entry) / "git.exe"
+            if cand.is_file():
+                return str(cand)
+    return found
+
+
 GH = find_gh()
+GIT = find_git()
 
 
 def run(cmd, timeout=60):
@@ -774,8 +792,9 @@ def _fingerprint_blobs(local: dict[str, str]) -> str:
     return digest.hexdigest()
 
 
-def _snapshot_fingerprint(content: Path, blobs: dict[str, str] | None = None) -> str:
-    return _fingerprint_blobs(_local_blobs(content) if blobs is None else blobs)
+def _snapshot_fingerprint(content: Path, blobs: dict[str, str] | None = None, src: dict | None = None) -> str:
+    # src 传入时按 keep 名单跳过保护文件（指纹只覆盖参与上游同步的文件集）
+    return _fingerprint_blobs(_local_blobs(content, src=src) if blobs is None else blobs)
 
 
 def apply_exclude(stage: Path, deep: bool = True):
@@ -972,9 +991,9 @@ def replace_example(stage: Path, example: Path, commit=None, old_pin=None, new_p
     old_content, nested = _project_content_dir(example) if had_old else (example, "")
     stage_content, _ = _project_content_dir(stage, name=example.name)
     if had_old and old_snapshot is None:
-        old_snapshot = _snapshot_fingerprint(old_content)
+        old_snapshot = _snapshot_fingerprint(old_content, src=src)
     if new_snapshot is None:
-        new_snapshot = _snapshot_fingerprint(stage_content)
+        new_snapshot = _snapshot_fingerprint(stage_content, src=src)
     token = uuid.uuid4().hex
     backup = example.with_name(f".{example.name}.sync-backup-{token}")
     new = example.with_name(f".{example.name}.sync-new-{token}")
@@ -1070,7 +1089,7 @@ def is_incomplete(src) -> bool:
     if not (any(content.rglob("*.py")) or (content / "README.md").exists()):
         return True
     expected = src.get("snapshot_sha256")
-    return bool(expected and _snapshot_fingerprint(content) != expected)
+    return bool(expected and _snapshot_fingerprint(content, src=src) != expected)
 
 
 def _clean_env():
@@ -1456,7 +1475,7 @@ def sync_example(src: dict, head: str, force: bool = False, persist=None) -> str
         return "failed"
     try:
         removed, freed = apply_exclude(stage, deep=True)
-        snapshot = _snapshot_fingerprint(stage)
+        snapshot = _snapshot_fingerprint(stage, src=src)
         src["pinned_sha"] = head
         src["snapshot_sha256"] = snapshot
         example = SKILL_ROOT / src["local_dir"]
@@ -1512,18 +1531,18 @@ def sync_sparse(src: dict, head: str, force: bool = False, persist=None) -> str:
         env = os.environ.copy()
         env["GIT_TERMINAL_PROMPT"] = "0"
         # 只物化 subpath：blob:none + no-checkout + sparse + 单深度 + 指定 ref
-        cmd = ["git", "clone", "--filter=blob:none", "--no-checkout",
+        cmd = [GIT, "clone", "--filter=blob:none", "--no-checkout",
                "--depth=1", "--sparse", "--branch", ref, url, str(clone_dir)]
         result = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=TIMEOUT)
         if result.returncode != 0:
             print(f"  [{vid}] sparse clone 失败: {result.stderr.strip()[:160]}")
             return "failed"
-        sc = subprocess.run(["git", "-C", str(clone_dir), "sparse-checkout", "set", subpath],
+        sc = subprocess.run([GIT, "-C", str(clone_dir), "sparse-checkout", "set", subpath],
                             capture_output=True, text=True, env=env, timeout=120)
         if sc.returncode != 0:
             print(f"  [{vid}] sparse-checkout 失败: {sc.stderr.strip()[:160]}")
             return "failed"
-        co = subprocess.run(["git", "-C", str(clone_dir), "checkout"],
+        co = subprocess.run([GIT, "-C", str(clone_dir), "checkout"],
                             capture_output=True, text=True, env=env, timeout=TIMEOUT)
         if co.returncode != 0:
             print(f"  [{vid}] sparse checkout 失败: {co.stderr.strip()[:160]}")
@@ -1533,7 +1552,7 @@ def sync_sparse(src: dict, head: str, force: bool = False, persist=None) -> str:
             print(f"  [{vid}] sparse 结果无源码: {subpath}")
             return "failed"
         apply_exclude(src_dir, deep=True)
-        snapshot = _snapshot_fingerprint(src_dir)
+        snapshot = _snapshot_fingerprint(src_dir, src=src)
         src["pinned_sha"] = head
         src["snapshot_sha256"] = snapshot
         transaction = {"old_pin": pinned, "new_pin": head[:12], "src": src,

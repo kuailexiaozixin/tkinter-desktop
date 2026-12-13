@@ -85,21 +85,22 @@
       "subpath": "Lib/idlelib",
       "local_dir": "examples/idle/idlelib",
       "license": "PSF-2.0",
-      "pinned_sha": "037990a23ece95f931e3f01226acc1ebd24f371b",
+      "pinned_sha": "932901eeb833779cb064ac046e3858a95380a8e6",
       "reason": "CPython 标准库 idlelib；sparse 只拉 subpath，追 main 最新，绝不整仓下载",
-      "snapshot_sha256": "6809690ea2c702147ecefce42d19782d9b9dc1c80cd5d414d2836e418b4f4e96"
+      "snapshot_sha256": "9572ce0054f671b86e705261b3c13fdc5b6b77ccf0630100229c7639e8190e42"
     },
     {
       "id": "inventory-manager",
       "repo": "Rishikaa07/Inventory-Management-System-By-Using-Python-tkinter-",
       "ref": "main",
       "local_dir": "examples/inventory-manager",
-      "pinned_sha": "b6511955fff68a77b53001657c10359e9257abe6",
+      "pinned_sha": "e16289b9b50cbe593fc7663d7cfcd6cff87ca82e",
       "license": "NONE",
       "note": "上游 vendored 快照 + 本地补丁（dashboard.py 可移植性修复 + chatbot 入口/窗口调整）；keep 保护 dashboard.py 本地补丁，run.py/启动.bat/README.md 由 LOCAL_GEN 白名单保护；ims.db/*.db 为运行产物。原 managed 基线条目（28 文件 SHA256）已并入本条 keep 保护，不再单独基线校验。",
       "keep": [
         "dashboard.py"
-      ]
+      ],
+      "snapshot_sha256": "73d6aaaf63cae947f080f9463415762c0368ea8ff4d95cc6123393a6d4c1e48e"
     }
   ],
   "managed": [],
