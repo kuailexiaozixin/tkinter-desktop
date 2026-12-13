@@ -16,6 +16,7 @@ version: "1.0.0"
 author: agent
 agent_created: true
 platform: windows
+license: MIT
 ---
 
 # Win32 原生能力集成（ctypes，强制规则）

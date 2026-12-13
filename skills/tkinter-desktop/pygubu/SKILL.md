@@ -8,6 +8,7 @@ description: >
   B) pygubu-designer 可视化设计器的人类使用（可选路径）。
   当用户提到 "pygubu" "pygubu-designer" ".ui 界面" "界面用 Builder 加载" "RAD 界面设计"
   "AI 自动化 UI" 时使用本技能。
+license: MIT
 ---
 
 # pygubu · pygubu-designer 完整指导

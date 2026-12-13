@@ -11,6 +11,7 @@ version: "2.1.2"
 author: agent
 agent_created: true
 platform: windows
+license: MIT
 metadata:
   openclaw:
     requires:

@@ -15,6 +15,7 @@ version: "1.0.0"
 author: agent
 agent_created: true
 platform: windows
+license: MIT
 ---
 
 # tcl-tk — 在 Tkinter 中调用 Tcl/Tk

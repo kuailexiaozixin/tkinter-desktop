@@ -16,6 +16,7 @@ version: "1.0.0"
 author: agent
 agent_created: true
 platform: windows
+license: MIT
 ---
 
 # pywin32 — 在 Tkinter 中构建原生 UI
