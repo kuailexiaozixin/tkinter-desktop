@@ -36,3 +36,6 @@ examples/PyNotepad-Win32/
 examples/PyNotepad-tkinter/
 examples/idle/
 examples/inventory-manager/
+
+# gh CLI 本机状态目录（device-id 等，禁止入仓）
+.local/
