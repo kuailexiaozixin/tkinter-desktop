@@ -7,7 +7,7 @@ description: >
   界面默认以 `.ui` 定义、运行期用 pygubu Builder 加载。
   当用户提到"Tkinter""ttk""Tk 界面""原生桌面""不依赖浏览器的桌面程序"
   "Python 自带 GUI""基于 .ui 的 tkinter 应用"时使用本技能。
-version: "2.1.0"
+version: "2.1.1"
 author: agent
 agent_created: true
 platform: windows
@@ -28,12 +28,12 @@ metadata:
 
 ## 0 · 首次使用：上游示例同步（按需）
 
-本技能 `examples/` 收录的第三方源码范本（thonny / pygubu-designer / tkinter-designer / bulk-image-processor / 两个 PyNotepad）通过台账追踪上游、可检测漂移并追新；IDLE（CPython 标准库）与 inventory-manager（本地做过可移植性修复）按 SHA256 基线校验。
+本技能 `examples/` 收录的第三方源码范本（thonny / pygubu-designer / tkinter-designer / bulk-image-processor / 两个 PyNotepad / IDLE(CPython 标准库 idlelib) / inventory-manager）通过台账追踪上游、可检测漂移并追新；**案例源码不入仓库**（`.gitignore` 占位），由 `sync_upstream.py --ensure` 按台账拉取。inventory-manager 的 `dashboard.py` 为本地可移植性补丁，经条目 `keep` 名单保护、同步不覆盖。
 
 - **检测是否有更新/是否完整**（只读、不写盘）：`python scripts/sync_upstream.py --check`
 - **追新/补齐上游源码**（保留本地 `run.py` / `启动.bat`）：`python scripts/sync_upstream.py`（或 `--ensure`）；强制重拉某一路用 `--force <id>`。
 - 台账在 `manifest.json`（`sources` = 有干净上游可追新、`managed` = 本地魔改/标准库仅基线校验）；这是技能自带目录的维护机制，与本技能对外的开发工作流无关。
-- `examples/` 各目录已随包附带完整源码与一键脚本，普通使用**无需**先跑同步；仅在维护者想核对/追新上游时执行。
+- 首次使用 examples 前先跑一次 `python scripts/sync_upstream.py --ensure` 拉取上游快照并补启动脚本；本地快照已存在时同步为增量校验。
 
 一个技能，一次跑通，一种交付物——**原生桌面 EXE**。
 
@@ -200,13 +200,13 @@ PyInstaller 打包成 EXE（双击即用，--windowed 无黑框）
 > 它不是「附属资料」，而是**可直接运行、可抠走复用的最低成本学习入口**——比任何 references 文档都更贴近「能跑的代码」。
 > **铁律级要求**：在需求澄清、架构设计、界面设计、代码编写等**每一步**，**先到 `./examples/` 与 `examples/README.md` 翻一遍有没有能直接复用的技术，非必要不自造轮子。** 自造轮子前没翻过 examples，视为流程缺失。
 >
-> 本技能附带一组**可运行参考示例**——`idle/` `pygubu-designer/` `tkinter-designer/` `thonny/` `bulk-image-processor/` `inventory-manager/`（每个都自带 `启动.bat` / `run.py`，双击即运行）。
-> 另有 `PyNotepad-Win32/`（纯 Win32/ctypes 原生记事本克隆）与 `PyNotepad-tkinter/`（全功能 tkinter 编辑器）两个**文本编辑器参照**，各自 vendored 官方源码 + 一键 `启动.bat`，双击即运行。
+> 本技能附带一组**可运行参考示例**——`idle/` `pygubu-designer/` `tkinter-designer/` `thonny/` `bulk-image-processor/` `inventory-manager/`（各案例源码经 `scripts/sync_upstream.py --ensure` 拉取后，自带 `启动.bat` / `run.py` 双击即运行）。
+> 另有 `PyNotepad-Win32/`（纯 Win32/ctypes 原生记事本克隆）与 `PyNotepad-tkinter/`（全功能 tkinter 编辑器）两个**文本编辑器参照**，案例源码经 `--ensure` 拉取后自带一键 `启动.bat`，双击即运行。
 > 每个示例都配有「可借鉴要点」（能直接抠走复用的零件 / 模式）。
 > **完整清单、每个示例的「技术路线 + 可借鉴要点」统一见 `examples/README.md`**；该文件**末尾还集成了「真实案例研究」段**——10 个社区真实 Tkinter 应用（ERP / 进销存 / BI / 标杆型）的架构与反模式借鉴。即：**`examples/README.md` = 可运行示例 + 外部真实案例研究 的单一总入口**（本段不重复罗列细节，避免两处内容不一致）。
 
 - **项目骨架（空白模板）**：`./templates/project-blueprints/tk-desktop-app/`（新建项目的起手脚手架）
-- **⭐ 可运行参考示例 + 真实案例研究 · 总入口（必读）**：`examples/README.md`（每个示例自带 `启动.bat` / `run.py`，双击即运行；与本技能「标准库 vs 第三方，按需求取舍」框架互为印证）
+- **⭐ 可运行参考示例 + 真实案例研究 · 总入口（必读）**：`examples/README.md`（案例经 `--ensure` 拉取后自带 `启动.bat` / `run.py`，双击即运行；与本技能「标准库 vs 第三方，按需求取舍」框架互为印证）
 - **示例目录**：`./examples/`
 
 ### 文档组织约定（写作/维护铁律）

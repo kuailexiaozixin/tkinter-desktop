@@ -13,7 +13,7 @@
   * 变更过多或增量不可用时，下载固定 HEAD SHA 的整仓库 tarball 全量兜底。
   * 增量与全量均在临时 stage 校验完整文件集与 blob SHA，替换失败回滚目标目录。
   * 深度清理：按 manifest.exclude（mandatory + media）删无用产物，省体积。
-  * keep：远端 keep 文件不覆盖本地；替换时保留本地启动脚本与 .venv。
+  * keep（per-source 可选）：manifest 条目 keep 名单内文件不参与上游比对/替换，本地版本原样保留（本地补丁保护）；无 keep 字段的源行为不变。
   * 共享 venv：examples/.venv（基础解释器见 manifest.json venv.python）；依赖清单变化则重装。
   * 启动器：为缺 bat 的 example 生成简化 启动-<名>.bat（port/entry 读现有 bat 或默认）。
 """
@@ -503,7 +503,7 @@ def sync_incremental(repo: str, old: str, new: str, src: dict) -> tuple[Path, st
     content, nested = _project_content_dir(SKILL_ROOT / src["local_dir"])
     old_tree, prefix = _tree_content_root(old_tree, nested)
     new_tree, _ = _tree_content_root(new_tree, nested)
-    if not _snapshot_matches(content, old_tree):
+    if not _snapshot_matches(content, old_tree, src):
         return None, None
     changes = compare_changes(repo, old, new)
     if changes is None or len(changes) > 20:
@@ -514,7 +514,7 @@ def sync_incremental(repo: str, old: str, new: str, src: dict) -> tuple[Path, st
         Path(TEMP).mkdir(parents=True, exist_ok=True)
         stage = Path(tempfile.mkdtemp(prefix="fhd_inc_", dir=TEMP))
         for rel, node in old_tree.items():
-            if _is_excluded(rel) or _is_kept(rel):
+            if _is_excluded(rel) or _is_kept(rel, src):
                 continue
             target = _safe_stage_path(stage, rel)
             source = _safe_stage_path(content, rel)
@@ -539,7 +539,7 @@ def sync_incremental(repo: str, old: str, new: str, src: dict) -> tuple[Path, st
         for change in changes:
             raw_rel, status = change["path"], change["status"]
             rel = _content_rel(raw_rel, prefix)
-            if status in ("removed", "unchanged", "not_modified") or _is_excluded(rel) or _is_kept(rel):
+            if status in ("removed", "unchanged", "not_modified") or _is_excluded(rel) or _is_kept(rel, src):
                 continue
             node = new_tree.get(rel)
             target = _safe_stage_path(stage, rel)
@@ -560,7 +560,7 @@ def sync_incremental(repo: str, old: str, new: str, src: dict) -> tuple[Path, st
                 shutil.rmtree(target)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
-        if not _snapshot_matches(stage, new_tree):
+        if not _snapshot_matches(stage, new_tree, src):
             raise OSError("新快照校验失败")
         success = True
         return stage, "incremental"
@@ -687,11 +687,13 @@ def _is_excluded(rel: str, deep: bool = True) -> bool:
     return False
 
 
-def _is_kept(rel: str) -> bool:
-    """本地生成物/运行产物：不参与上游比对。白名单内建，不再依赖 manifest.keep。
+def _is_kept(rel: str, src: dict | None = None) -> bool:
+    """本地生成物/运行产物 + per-source keep 名单：不参与上游比对/替换。
 
     - LOCAL_GEN：run.py / 启动.bat / 卸载.bat / README.md / README.upstream.md（技能生成/维护）
     - 运行产物：.venv / *.sqlite / *.db（本地数据，不属于上游源码）
+    - src["keep"]（可选，per-source）：名单内相对路径原样保留，用于保护本地补丁文件；
+      无 keep 字段的源行为与本函数引入前一致。
     """
     parts = Path(rel).parts
     if any(part == ".venv" for part in parts):
@@ -699,9 +701,13 @@ def _is_kept(rel: str) -> bool:
     name = parts[-1] if parts else rel
     if name in LOCAL_GEN:
         return True
-    return name.endswith(".sqlite") or name.endswith(".db")
-
-
+    if name.endswith(".sqlite") or name.endswith(".db"):
+        return True
+    if src:
+        for pat in src.get("keep") or []:
+            if rel == pat or rel.startswith(pat.rstrip("/") + "/"):
+                return True
+    return False
 def _git_blob_sha(data: bytes) -> str:
     return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
 
@@ -729,14 +735,14 @@ def _git_file_blob_sha(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _local_blobs(content: Path) -> dict[str, str]:
+def _local_blobs(content: Path, src: dict | None = None) -> dict[str, str]:
     local = {}
     if content.is_symlink():
         raise OSError(f"本地内容目录不得为 symlink: {content}")
     if content.exists():
         for p in content.rglob("*"):
             rel = p.relative_to(content).as_posix()
-            if _is_excluded(rel) or _is_kept(rel):
+            if _is_excluded(rel) or _is_kept(rel, src):
                 continue
             if p.is_symlink():
                 local[rel] = "<invalid-non-regular>"
@@ -747,15 +753,15 @@ def _local_blobs(content: Path) -> dict[str, str]:
     return local
 
 
-def _blobs_match(local: dict[str, str], tree: dict[str, dict]) -> bool:
+def _blobs_match(local: dict[str, str], tree: dict[str, dict], src: dict | None = None) -> bool:
     expected = {rel: node["sha"] for rel, node in tree.items()
-                if not _is_excluded(rel) and not _is_kept(rel)}
+                if not _is_excluded(rel) and not _is_kept(rel, src)}
     return local == expected
 
 
-def _snapshot_matches(content: Path, tree: dict[str, dict]) -> bool:
+def _snapshot_matches(content: Path, tree: dict[str, dict], src: dict | None = None) -> bool:
     try:
-        return _blobs_match(_local_blobs(content), tree)
+        return _blobs_match(_local_blobs(content, src), tree, src)
     except OSError:
         return False
 
@@ -958,7 +964,7 @@ def _recover_example(example: Path) -> bool:
     return True
 
 
-def replace_example(stage: Path, example: Path, commit=None, old_pin=None, new_pin=None,
+def replace_example(stage: Path, example: Path, commit=None, old_pin=None, new_pin=None, src=None,
                     old_snapshot=None, new_snapshot=None) -> bool:
     """在完整临时目录中构建快照，保留本地生成物；中断或失败可恢复。"""
     example.parent.mkdir(parents=True, exist_ok=True)
@@ -987,7 +993,7 @@ def replace_example(stage: Path, example: Path, commit=None, old_pin=None, new_p
             if not p.is_file():
                 continue
             rel = p.relative_to(stage_content).as_posix()
-            if _is_kept(rel):
+            if _is_kept(rel, src):
                 continue
             target = _safe_stage_path(content, rel)
             if target is None:
@@ -1000,7 +1006,7 @@ def replace_example(stage: Path, example: Path, commit=None, old_pin=None, new_p
         if had_old:
             for p in example.rglob("*"):
                 rel = p.relative_to(example).as_posix()
-                if not _is_kept(rel):
+                if not _is_kept(rel, src):
                     continue
                 target = new / rel
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -1424,8 +1430,8 @@ def sync_example(src: dict, head: str, force: bool = False, persist=None) -> str
             return "failed"
         content, nested = _project_content_dir(SKILL_ROOT / src["local_dir"])
         check_tree, _ = _tree_content_root(legacy_tree, nested)
-        local = _local_blobs(content)
-        if _blobs_match(local, check_tree):
+        local = _local_blobs(content, src)
+        if _blobs_match(local, check_tree, src):
             src["snapshot_sha256"] = _fingerprint_blobs(local)
             try:
                 if persist is not None:
@@ -1454,7 +1460,7 @@ def sync_example(src: dict, head: str, force: bool = False, persist=None) -> str
         src["pinned_sha"] = head
         src["snapshot_sha256"] = snapshot
         example = SKILL_ROOT / src["local_dir"]
-        transaction = {"old_pin": pinned, "new_pin": head,
+        transaction = {"old_pin": pinned, "new_pin": head, "src": src,
                        "old_snapshot": old_snapshot, "new_snapshot": snapshot}
         replaced = (replace_example(stage, example, commit=persist, **transaction) if persist is not None
                     else replace_example(stage, example, **transaction))
@@ -1530,7 +1536,7 @@ def sync_sparse(src: dict, head: str, force: bool = False, persist=None) -> str:
         snapshot = _snapshot_fingerprint(src_dir)
         src["pinned_sha"] = head
         src["snapshot_sha256"] = snapshot
-        transaction = {"old_pin": pinned, "new_pin": head[:12],
+        transaction = {"old_pin": pinned, "new_pin": head[:12], "src": src,
                        "old_snapshot": old_snapshot, "new_snapshot": snapshot}
         if persist is not None:
             replaced = replace_example(src_dir, example, commit=persist, **transaction)
@@ -1708,7 +1714,7 @@ def _inspect_source(src):
                 return vid, "failed", "精确校验失败"
             content, nested = _project_content_dir(example)
             check_tree, _ = _tree_content_root(tree, nested)
-            missing = not _snapshot_matches(content, check_tree)
+            missing = not _snapshot_matches(content, check_tree, src)
         if missing:
             return vid, "failed", "需重建（缺失或不完整）"
         return vid, "unchanged", "有更新" if stale else "已是最新"

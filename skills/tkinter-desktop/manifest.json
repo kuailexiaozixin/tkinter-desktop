@@ -88,44 +88,20 @@
       "pinned_sha": "037990a23ece95f931e3f01226acc1ebd24f371b",
       "reason": "CPython 标准库 idlelib；sparse 只拉 subpath，追 main 最新，绝不整仓下载",
       "snapshot_sha256": "6809690ea2c702147ecefce42d19782d9b9dc1c80cd5d414d2836e418b4f4e96"
-    }
-  ],
-  "managed": [
+    },
     {
       "id": "inventory-manager",
+      "repo": "Rishikaa07/Inventory-Management-System-By-Using-Python-tkinter-",
+      "ref": "main",
       "local_dir": "examples/inventory-manager",
-      "reason": "源自 Rishikaa07/Inventory-Management-System，本地做过可移植性修复（硬编码绝对路径→os.path.join），属混合体不联网追新、登记基线校验。",
-      "upstream": "https://github.com/Rishikaa07/Inventory-Management-System-By-Using-Python-tkinter-",
-      "integrity": {
-        "billing.py": "739dcfc288f452e3aa0854df0b972d9282214fd4368697f0226541fd7b523830",
-        "category.py": "1de05a7cd311855ccf562af8fcfb3a89e902c5568a77ac3e46aa85fd3acfa225",
-        "chatbot.py": "64722ea9ed8967886837742b3a8124ec3e09f7e3279b085f5833ca900b9860c4",
-        "checklist .png": "2ae3ea3cacd8eb4b8a5f63cc8a49040700990136e0af96c617e966e12d20a4a3",
-        "create_db.py": "448777b2b950df681729897e505a01bfc197f816893ee4952e4891c5e7f98acf",
-        "dashboard.py": "b7d50dbb729fac405ad07010f35a2c41243abe91c9e0984fbe89cb6a5c8439e0",
-        "employee.py": "92710ac03c7d00ef3d30445810552afa123756b9f8b8dec20b0907e4555b269d",
-        "image-1.png": "c9310d54ade54d70357a5fd5185e35bfec42fcfc179aadf8ce5cf1ca6b4ea0d0",
-        "image-2.png": "52953847c27ac2080978bc043118c3081d0ddca3c9c4ae751e4145389fa2c730",
-        "image-3.png": "abfc81f98590f2f1bcb4d46460620d42a027c9d720765cfa958806ae11b34471",
-        "image-4.png": "3cd2efca8d913c04a43ff4916d2ae0ba6263c756cd55ea0b52917f50ea2b4b5b",
-        "image-5.png": "c69084b7e28f4c4a9e70ab498e44125b78c01744889f0056cc7b2ec6121ba99b",
-        "images/bg.png": "389c0412c8c86f99c549349d535242951bffd3267f14e1773316eb4969795e3b",
-        "images/cat.jpg": "bf9769f451bf26805f0fb9f6c821be7791b9b37f98e22037fd3adefea607533c",
-        "images/cat2.jpg": "f0623ee72a5218c1a7d058d997398c4b9f257bb622c96d32e0f0fdf590a889fc",
-        "images/category.jpg": "755c55cf395c9e89acc5bb6c54890f1b64084261aaf0b67a2a0339db8a81ef11",
-        "images/logo1.png": "268b55dc45d309e1cc8fce9b24999f36fb7e9c19cab273846930a905eab41f81",
-        "images/menu_im.png": "73b6cb8b1a180a339e87c736ad88c6ffefb9500b8115864f106c423721f9c128",
-        "images/sales.jpg": "f8f5f66157d8a5a30da8c412f311fe391eae92ba2ca86340f2417dfceaf68ad6",
-        "images/side.png": "674091236481f5ce9e314164c3770874ce23b849d1c4476f0ebf2cce5635732c",
-        "ims.db": "efb52dfbaa129b9e22da5c67608a4d1696146b95588552aa1b11380fbf0a9cb5",
-        "product.py": "8d8518a2ed997499441591ec31c7311c6e555c0f493b69a2ac13c0af09379f86",
-        "README.md": "a2385278219595e66d4c204ad0682a1b9b003745c0dafa27c2314b085e82f4bd",
-        "run.py": "4cfe49c83bfabef9247ab6daf66463e2b7d62f5edb0589941a06b38ae120e6f8",
-        "sales.py": "c4241ead8224f4b0cfea498b82cb55b38a1f4bc5845b95801f452b0e36521ac5",
-        "supplier.py": "5d687638ce8bb0f6d63b24b2128c01bfc13193d1a47a40a693a03333315871f9",
-        "启动.bat": "f756f2c5f2daf63e54435118375cdd8f029c5069c982f5c8b8f666fde941640b"
-      }
+      "pinned_sha": "b6511955fff68a77b53001657c10359e9257abe6",
+      "license": "NONE",
+      "note": "上游 vendored 快照 + 本地补丁（dashboard.py 可移植性修复 + chatbot 入口/窗口调整）；keep 保护 dashboard.py 本地补丁，run.py/启动.bat/README.md 由 LOCAL_GEN 白名单保护；ims.db/*.db 为运行产物。原 managed 基线条目（28 文件 SHA256）已并入本条 keep 保护，不再单独基线校验。",
+      "keep": [
+        "dashboard.py"
+      ]
     }
   ],
+  "managed": [],
   "web_files": []
 }

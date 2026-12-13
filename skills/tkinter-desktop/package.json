@@ -20,7 +20,7 @@
     "scripts",
     "docs",
     "templates",
-    "examples",
+    "examples/README.md",
     "pygubu",
     "ctypes",
     "pywin32",

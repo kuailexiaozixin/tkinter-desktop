@@ -4,6 +4,8 @@
 tkinter 桌面应用示例，演示不同的技术路线与可复用的设计模式。每个示例都附有
 **「可借鉴要点」**——做自己的 tkinter 应用时，能直接从该示例里抠走的零件。
 
+> **案例源码不在 Git 仓库中**（`.gitignore` 占位）——8 个上游范本由 `../manifest.json` 台账追踪，`../scripts/sync_upstream.py --ensure` 拉取到本目录；下表「双击启动.bat」指拉取后运行。`inventory-manager/dashboard.py` 经台账 `keep` 保护本地补丁，同步不覆盖。
+
 | 示例 | 技术路线 | 运行期依赖 | 入口 |
 |------|----------|-----------|------|
 | `idle/` | 纯标准库 `idlelib` 大型 tkinter 应用架构范本 | 无（标准库） | 双击 `启动.bat` 或 `python run.py`（运行本目录 vendored 完整源码）；亦可 `python -m idlelib` |

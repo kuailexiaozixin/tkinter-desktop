@@ -26,3 +26,13 @@ venv/
 .sync_upstream/
 manifest.json.lock
 .pytest_cache/
+
+# examples: 上游快照目录（不入仓库；由 sync_upstream.py --ensure 拉取，台账见 manifest.json）
+examples/thonny/
+examples/pygubu-designer/
+examples/tkinter-designer/
+examples/bulk-image-processor/
+examples/PyNotepad-Win32/
+examples/PyNotepad-tkinter/
+examples/idle/
+examples/inventory-manager/
